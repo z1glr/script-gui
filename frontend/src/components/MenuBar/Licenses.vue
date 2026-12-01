@@ -1,9 +1,6 @@
-<script lang="ts">
+<script setup lang="ts">
 import licensesJson from "@/licenses.json";
 import { Browser } from "@wailsio/runtime";
-</script>
-
-<script setup lang="ts">
 import {
   Accordion,
   AccordionContent,
@@ -19,6 +16,10 @@ import {
 } from "@/components/ui/dialog";
 
 const shown = defineModel<boolean>({ required: true });
+
+const licensesSorted = Object.entries(licensesJson)
+  .map(([key, value]) => ({ name: key, ...value }))
+  .sort((a, b) => a.name.localeCompare(b.name));
 </script>
 
 <template>
@@ -38,12 +39,12 @@ const shown = defineModel<boolean>({ required: true });
           default-value="item-1"
         >
           <AccordionItem
-            v-for="(license, name) in licensesJson"
-            :key="name"
-            :value="name"
+            v-for="license in licensesSorted"
+            :key="license.name"
+            :value="license.name"
           >
             <AccordionTrigger>
-              {{ name }}
+              {{ license.name }}
             </AccordionTrigger>
             <AccordionContent>
               <a

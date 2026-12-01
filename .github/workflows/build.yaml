@@ -7,6 +7,10 @@ on:
 
 jobs:
   build:
+    permissions:
+      contents: write
+      actions: write
+      attestations: write
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -26,11 +30,12 @@ jobs:
         with:
           tool: just,git-cliff
 
-      - uses: pnpm/setup@v1
+      - uses: pnpm/setup@v3
         with:
           version: 11
           runtime: node@22
           cache: true
+          working-directory: frontend
 
       - uses: actions/setup-python@v7
         with:
@@ -50,8 +55,14 @@ jobs:
           test -n "$version"
           go install "github.com/wailsapp/wails/v3/cmd/wails3@$version"
 
-      - name: Build
-        run: just build
+      - name: Install go dependencies
+        run: "go mod tidy"
+
+      - name: Build Windows
+        run: GOOS=windows just build
+
+      - name: Build Linux
+        run: GOOS=linux just build
 
       - name: Generate release notes
         run: just changelog

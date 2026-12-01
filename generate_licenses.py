@@ -70,10 +70,14 @@ def get_go(go_mod_path: Path) -> dict[str, str]:
 
 
 def main():
-    licenses_map = {}
+    # TODO: read overwrites
+    overwrite_licenses = json.loads(
+        Path("licenses_overwrite.json").read_text(encoding="utf-8")
+    )
+    node_licenses = get_node(Path("frontend/package.json"))
+    go_licenses = get_go(Path("go.mod"))
 
-    licenses_map.update(get_node(Path("frontend/package.json")))
-    licenses_map.update(get_go(Path("go.mod")))
+    licenses_map = {**node_licenses, **go_licenses, **overwrite_licenses}
 
     output_path = Path("frontend/src/licenses.json")
     output_path.parent.mkdir(parents=True, exist_ok=True)
